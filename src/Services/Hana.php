@@ -2,6 +2,7 @@
 
 namespace DreamFactory\Core\Hana\Services;
 
+use DreamFactory\Core\Hana\Database\Connectors\HanaConnector;
 use DreamFactory\Core\SqlDb\Resources\StoredFunction;
 use DreamFactory\Core\SqlDb\Resources\StoredProcedure;
 use DreamFactory\Core\SqlDb\Services\SqlDb;
@@ -18,6 +19,8 @@ class Hana extends SqlDb
     public static function adaptConfig(array &$config)
     {
         $config['driver'] = 'odbc';
+        HanaConnector::checkConfig($config);
+        HanaConnector::checkDriverPath($config['options']['driver_path'] ?? null);
         $driverPath = env('HANA_SERVER_ODBC_DRIVER_PATH', '/usr/sap/hdbclient/libodbcHDB.so');
         if (isset($config['options']['driver_path'])) {
             $driverPath = $config['options']['driver_path'];

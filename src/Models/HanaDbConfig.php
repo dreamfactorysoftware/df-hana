@@ -1,6 +1,7 @@
 <?php
 namespace DreamFactory\Core\Hana\Models;
 
+use DreamFactory\Core\Hana\Database\Connectors\HanaConnector;
 use DreamFactory\Core\SqlDb\Models\SqlDbConfig;
 
 /**
@@ -24,6 +25,18 @@ class HanaDbConfig extends SqlDbConfig
         $fields = parent::getConnectionFields();
 
         return array_merge($fields, ['odbc_driver']);
+    }
+
+    public function validate($data, $throwException = true)
+    {
+        $config = ['options' => (array)$this->getAttribute('options')];
+        foreach ($this->getConnectionFields() as $field) {
+            $config[$field] = $this->getAttributeFromArray($field);
+        }
+        HanaConnector::checkConfig($config, true);
+        HanaConnector::checkDriverPath($config['options']['driver_path'] ?? null);
+
+        return parent::validate($data, $throwException);
     }
 
     public static function getDefaultConnectionInfo()
